@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Кольца дисциплины</title>
+<style>
+  :root{
+    --bg:#0a0a0c; --panel:#141416; --panel2:#1a1a1d; --line:#242428;
+    --orange:#ff6a3d; --teal:#00d4b4; --pink:#ff375f; --text:#f5f5f7; --muted:#7a7a80;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; padding:16px 14px 56px;
+    background:
+      repeating-linear-gradient(115deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 4px),
+      var(--bg);
+    color:var(--text); font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height:100vh;
+  }
+  .cond{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;}
+
+  /* date nav */
+  .datenav{display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:14px;}
+  .datenav button{
+    background:var(--panel); border:1px solid var(--line); color:var(--text);
+    width:32px; height:32px; border-radius:9px; font-size:16px;
+  }
+  .datenav button:disabled{opacity:0.3;}
+  .datenav .dlabel{font-size:13px; font-weight:600; min-width:150px; text-align:center; text-transform:capitalize;}
+
+  .ringSection{display:flex; justify-content:center; margin:4px 0 16px;}
+  .ringNums{display:flex; justify-content:space-around; margin-bottom:16px;}
+  .rn{text-align:center;}
+  .rn .v{font-family:-apple-system, sans-serif; font-weight:800; font-size:22px;}
+  .rn .l{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em;}
+
+  .badges{display:flex; gap:10px; margin-bottom:18px;}
+  .badge{flex:1; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center;}
+  .badge .v{font-family:-apple-system, sans-serif; font-weight:800; font-size:20px; color:var(--orange);}
+  .badge .l{font-size:9.5px; color:var(--muted); text-transform:uppercase; margin-top:1px;}
+
+  .chartCard{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px;
+    margin-bottom:18px;
+  }
+  .chartCard .title{
+    font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;
+    display:flex; justify-content:space-between; margin-bottom:6px;
+  }
+  .chartCard .legend{display:flex; gap:10px; font-size:10px;}
+  .legend span{display:inline-flex; align-items:center; gap:4px;}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
+  canvas{display:block; width:100%;}
+
+  .weekBars{display:flex; gap:5px; height:40px; align-items:flex-end; margin-bottom:18px;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:10px 10px 8px;}
+  .wb{flex:1; background:var(--line); border-radius:3px 3px 0 0;}
+  .wb .f{width:100%; border-radius:3px 3px 0 0; background:linear-gradient(180deg, var(--teal), var(--orange));}
+
+  .cat .eyebrow{
+    font-family:-apple-system, sans-serif; font-weight:700; font-size:13px; text-transform:uppercase;
+    letter-spacing:.06em; margin:18px 2px 8px; display:flex; align-items:center; gap:6px;
+  }
+  .eyebrow .ringdot{width:9px;height:9px;border-radius:50%;}
+  .row{
+    display:flex; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--line);
+    border-radius:12px; padding:11px 13px; margin-bottom:7px;
+  }
+  .row .emoji{font-size:18px; width:20px; text-align:center;}
+  .row .name{flex:1; font-size:13.5px; font-weight:500;}
+  .row .name .sub{display:block; font-size:10px; color:var(--muted); font-weight:400;}
+  .circ{
+    width:28px; height:28px; border-radius:50%; border:2px solid var(--line);
+    display:flex; align-items:center; justify-content:center; color:transparent; font-size:14px; font-weight:800;
+    flex-shrink:0;
+  }
+  .delBtn{background:none;border:none;color:var(--pink); font-size:13px; opacity:.6; padding:0 0 0 4px;}
+
+  .addWrap{margin-top:22px;}
+  .addWrap .eyebrow{font-family:-apple-system, sans-serif; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.06em; margin:18px 2px 8px;}
+  .addRow{display:flex; gap:8px;}
+  .addRow input{
+    flex:1; background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+    padding:11px 14px; color:var(--text); font-size:13.5px;
+  }
+  .addRow input::placeholder{color:var(--muted);}
+  .addRow select{
+    background:var(--panel2); border:1px solid var(--line); border-radius:10px; color:var(--text);
+    padding:0 8px; font-size:12px;
+  }
+  .addRow button{
+    background:var(--orange); border:none; color:#0a0a0c; border-radius:10px;
+    padding:0 18px; font-weight:800; font-size:20px;
+  }
+
+  .foot{color:var(--muted); font-size:10.5px; margin-top:16px; text-align:center; line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div class="datenav">
+  <button id="prevDay">‹</button>
+  <div class="dlabel" id="dLabel">—</div>
+  <button id="nextDay">›</button>
+</div>
+
+<div class="ringSection">
+  <svg width="220" height="220" viewBox="0 0 220 220">
+    <circle cx="110" cy="110" r="94" fill="none" stroke="#242428" stroke-width="14"/>
+    <circle id="ringBody" cx="110" cy="110" r="94" fill="none" stroke="var(--teal)" stroke-width="14"
+      stroke-linecap="round" transform="rotate(-90 110 110)" stroke-dasharray="590" stroke-dashoffset="590"
+      style="transition:stroke-dashoffset .4s;"/>
+    <circle cx="110" cy="110" r="74" fill="none" stroke="#242428" stroke-width="14"/>
+    <circle id="ringGrowth" cx="110" cy="110" r="74" fill="none" stroke="var(--orange)" stroke-width="14"
+      stroke-linecap="round" transform="rotate(-90 110 110)" stroke-dasharray="465" stroke-dashoffset="465"
+      style="transition:stroke-dashoffset .4s;"/>
+    <circle cx="110" cy="110" r="54" fill="none" stroke="#242428" stroke-width="14"/>
+    <circle id="ringLimits" cx="110" cy="110" r="54" fill="none" stroke="var(--pink)" stroke-width="14"
+      stroke-linecap="round" transform="rotate(-90 110 110)" stroke-dasharray="339" stroke-dashoffset="339"
+      style="transition:stroke-dashoffset .4s;"/>
+  </svg>
+</div>
+
+<div class="ringNums">
+  <div class="rn"><div class="v" style="color:var(--teal)" id="pctBody">0%</div><div class="l">Тело</div></div>
+  <div class="rn"><div class="v" style="color:var(--orange)" id="pctGrowth">0%</div><div class="l">Развитие</div></div>
+  <div class="rn"><div class="v" style="color:var(--pink)" id="pctLimits">0%</div><div class="l">Дисциплина</div></div>
+</div>
+
+<div class="badges">
+  <div class="badge"><div class="v" id="stToday">0%</div><div class="l">Итог дня</div></div>
+  <div class="badge"><div class="v" id="stStreak">0</div><div class="l">🔥 Стрик</div></div>
+  <div class="badge"><div class="v" id="stBest">0%</div><div class="l">Лучший день</div></div>
+</div>
+
+<div class="chartCard">
+  <div class="title">
+    <span>Тренд — 30 дней</span>
+    <span class="legend">
+      <span><span class="dot" style="background:var(--teal)"></span>день</span>
+      <span><span class="dot" style="background:var(--orange)"></span>тренд</span>
+    </span>
+  </div>
+  <canvas id="trendChart" height="80"></canvas>
+</div>
+
+<div class="weekBars" id="weekBars"></div>
+
+<div id="categories"></div>
+
+<div class="addWrap">
+  <div class="eyebrow">Добавить пункт</div>
+  <div class="addRow">
+    <input id="newHabit" placeholder="напр. Медитация 10 мин" maxlength="60">
+    <select id="newCat">
+      <option value="body">Тело</option>
+      <option value="growth">Развитие</option>
+      <option value="limits">Дисциплина</option>
+    </select>
+    <button id="addBtn">+</button>
+  </div>
+</div>
+
+<div class="foot">Замкни все три кольца сегодня — как активность на часах.<br>Можно листать дни ‹ › и отмечать задним числом.</div>
+
+<script>
+const RINGGROUP = { morning:'body', body:'body', growth:'growth', limits:'limits', work:'limits' };
+const CATS = [
+  {id:'morning', label:'Утро', ring:'body'}, {id:'body', label:'Тело', ring:'body'},
+  {id:'growth', label:'Развитие', ring:'growth'},
+  {id:'limits', label:'Ограничения', ring:'limits'}, {id:'work', label:'Дела', ring:'limits'},
+];
+function defaultHabits(){
+  return [
+    {id:'h_sleep', name:'Сон 7–8 часов', emoji:'😴', cat:'morning'},
+    {id:'h_shower', name:'Душ', sub:'утром/вечером', emoji:'💦', cat:'morning'},
+    {id:'h_teeth', name:'Чистка зубов', sub:'2 раза в день', emoji:'🦷', cat:'morning'},
+    {id:'h_charge', name:'Зарядка', sub:'каждое утро', emoji:'🏋️', cat:'morning'},
+    {id:'h_train', name:'Тренировки', sub:'3 раза в неделю', emoji:'💪', cat:'body'},
+    {id:'h_steps', name:'Шаги', sub:'10 000 в день', emoji:'👣', cat:'body'},
+    {id:'h_water', name:'Вода', sub:'3 литра в день', emoji:'💧', cat:'body'},
+    {id:'h_vitamins', name:'Витамины / бады', sub:'ежедневно', emoji:'💊', cat:'body'},
+    {id:'h_read', name:'Чтение', sub:'30 минут в день', emoji:'📚', cat:'growth'},
+    {id:'h_dict', name:'Словарь незнакомцев', sub:'каждый день', emoji:'✍️', cat:'growth'},
+    {id:'h_cal', name:'Ведение календаря', sub:'ежедневно', emoji:'📆', cat:'growth'},
+    {id:'h_noporn', name:'No Porn', emoji:'🔞', cat:'limits'},
+    {id:'h_noalco', name:'Без алкоголя', sub:'ежедневно', emoji:'🍺', cat:'limits'},
+    {id:'h_noweed', name:'Без шмали', sub:'ежедневно', emoji:'🌿', cat:'limits'},
+    {id:'h_nosugar', name:'Без сладкого', sub:'после 18:00', emoji:'🍫', cat:'limits'},
+    {id:'h_cash', name:'Подсчёт кассы', sub:'распределение долгов', emoji:'💸', cat:'work'},
+  ];
+}
+let habits=[], allMarks={};
+let selectedDate = new Date(); selectedDate.setHours(0,0,0,0);
+
+function keyFor(d){ return d.toISOString().slice(0,10); }
+function isToday(d){ return keyFor(d)===keyFor(new Date()); }
+function last7(){
+  const arr=[]; const today=new Date(selectedDate);
+  for(let i=6;i>=0;i--){ const d=new Date(today); d.setDate(d.getDate()-i); arr.push(d); }
+  return arr;
+}
+function last30(){
+  const arr=[]; const today=new Date(); today.setHours(0,0,0,0);
+  for(let i=29;i>=0;i--){ const d=new Date(today); d.setDate(d.getDate()-i); arr.push(d); }
+  return arr;
+}
+const hasStorage = (typeof window !== 'undefined') && typeof window.localStorage !== 'undefined';
+
+async function loadState(){
+  if(!hasStorage) return;
+  try{
+    const raw = window.localStorage.getItem('rings-habits');
+    if(raw){ const parsed = JSON.parse(raw); if(Array.isArray(parsed) && parsed.length) habits = parsed; }
+    else { saveHabits(); }
+  }catch(e){ /* остаёмся на дефолтном списке в памяти */ }
+
+  try{
+    const raw = window.localStorage.getItem('rings-marks');
+    if(raw) allMarks = JSON.parse(raw);
+  }catch(e){ /* оставляем allMarks как есть */ }
+}
+async function saveHabits(){ if(!hasStorage) return; try{ window.localStorage.setItem('rings-habits', JSON.stringify(habits)); }catch(e){ console.warn('save habits failed', e); } }
+async function saveMarks(){ if(!hasStorage) return; try{ window.localStorage.setItem('rings-marks', JSON.stringify(allMarks)); }catch(e){ console.warn('save marks failed', e); } }
+
+
+function toggle(id){
+  const k=keyFor(selectedDate);
+  if(!allMarks[k]) allMarks[k]={};
+  if(allMarks[k][id]) delete allMarks[k][id]; else allMarks[k][id]=true;
+  saveMarks(); render();
+}
+function dayPct(d){
+  const dm=allMarks[keyFor(d)]||{};
+  if(!habits.length) return 0;
+  let done=0; habits.forEach(h=>{ if(dm[h.id]) done++; });
+  return Math.round(100*done/habits.length);
+}
+function ringPct(ringId, dm){
+  const items = habits.filter(h=> RINGGROUP[h.cat]===ringId);
+  if(!items.length) return 0;
+  let done=0; items.forEach(h=>{ if(dm[h.id]) done++; });
+  return Math.round(100*done/items.length);
+}
+function setRing(elId, pct, circumference){
+  const el = document.getElementById(elId);
+  const offset = circumference - (pct/100)*circumference;
+  el.setAttribute('stroke-dashoffset', offset);
+}
+function movingAvg(vals, w){
+  return vals.map((_,i)=>{
+    const start=Math.max(0,i-w+1);
+    const slice=vals.slice(start,i+1);
+    return slice.reduce((a,b)=>a+b,0)/slice.length;
+  });
+}
+function drawTrend(){
+  const days = last30();
+  const vals = days.map(d=>dayPct(d));
+  const trend = movingAvg(vals,7);
+  const canvas = document.getElementById('trendChart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio||1;
+  const w = canvas.clientWidth, h=80;
+  canvas.width=w*dpr; canvas.height=h*dpr; ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,w,h);
+  const pad=6;
+  const stepX=(w-pad*2)/(vals.length-1||1);
+  const toY = p => pad + (h-pad*2) - (p/100)*(h-pad*2);
+
+  ctx.beginPath();
+  vals.forEach((p,i)=>{ const x=pad+i*stepX,y=toY(p); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+  ctx.lineTo(pad+(vals.length-1)*stepX, h-pad); ctx.lineTo(pad, h-pad); ctx.closePath();
+  const grad=ctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,'rgba(0,212,180,0.30)'); grad.addColorStop(1,'rgba(0,212,180,0.02)');
+  ctx.fillStyle=grad; ctx.fill();
+
+  ctx.beginPath();
+  vals.forEach((p,i)=>{ const x=pad+i*stepX,y=toY(p); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+  ctx.strokeStyle='#00d4b4'; ctx.lineWidth=1.6; ctx.stroke();
+
+  ctx.beginPath();
+  trend.forEach((p,i)=>{ const x=pad+i*stepX,y=toY(p); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+  ctx.strokeStyle='#ff6a3d'; ctx.lineWidth=2.4; ctx.lineJoin='round'; ctx.stroke();
+}
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WEEKDAYS_FULL = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+function formatDate(d, withWeekday){
+  const day = d.getDate();
+  const month = MONTHS[d.getMonth()];
+  if(withWeekday){
+    return WEEKDAYS_FULL[d.getDay()]+', '+day+' '+month;
+  }
+  return day+' '+month;
+}
+
+function render(){
+  try{
+  const dLabel = document.getElementById('dLabel');
+  dLabel.textContent = isToday(selectedDate)
+    ? 'Сегодня, '+formatDate(selectedDate,false)
+    : formatDate(selectedDate,true);
+  document.getElementById('nextDay').disabled = isToday(selectedDate);
+
+  const days7 = last7();
+  const days30 = last30();
+  const dm = allMarks[keyFor(selectedDate)]||{};
+
+  const bodyPct = ringPct('body', dm);
+  const growthPct = ringPct('growth', dm);
+  const limitsPct = ringPct('limits', dm);
+  document.getElementById('pctBody').textContent = bodyPct+'%';
+  document.getElementById('pctGrowth').textContent = growthPct+'%';
+  document.getElementById('pctLimits').textContent = limitsPct+'%';
+  setRing('ringBody', bodyPct, 590);
+  setRing('ringGrowth', growthPct, 465);
+  setRing('ringLimits', limitsPct, 339);
+
+  const todayPct = dayPct(selectedDate);
+  const best = Math.max(...days30.map(d=>dayPct(d)));
+  let streak=0;
+  const today=new Date(); today.setHours(0,0,0,0);
+  for(let i=0;i<60;i++){
+    const d=new Date(today); d.setDate(d.getDate()-i);
+    const ddm=allMarks[keyFor(d)]||{};
+    if(habits.length && habits.every(h=>ddm[h.id])) streak++; else break;
+  }
+  document.getElementById('stToday').textContent = todayPct+'%';
+  document.getElementById('stStreak').textContent = streak;
+  document.getElementById('stBest').textContent = best+'%';
+
+  drawTrend();
+
+  const wb = document.getElementById('weekBars');
+  wb.innerHTML='';
+  days7.forEach(d=>{
+    const p=dayPct(d);
+    const bar=document.createElement('div'); bar.className='wb'; bar.style.height='40px';
+    bar.innerHTML=`<div class="f" style="height:${Math.max(6,p)}%"></div>`;
+    wb.appendChild(bar);
+  });
+
+  const cont = document.getElementById('categories');
+  const ringColor = {body:'var(--teal)', growth:'var(--orange)', limits:'var(--pink)'};
+  let html='';
+  CATS.forEach(cat=>{
+    const items = habits.filter(h=>h.cat===cat.id);
+    if(!items.length) return;
+    html += `<div class="cat"><div class="eyebrow"><span class="ringdot" style="background:${ringColor[cat.ring]}"></span>${cat.label}</div>`;
+    items.forEach(h=>{
+      const on = !!dm[h.id];
+      html += `<div class="row">
+        <div class="emoji">${h.emoji}</div>
+        <div class="name">${h.name}${h.sub?`<span class="sub">${h.sub}</span>`:''}</div>
+        <div class="circ" data-t="${h.id}" style="background:${on?ringColor[cat.ring]:'transparent'}; border-color:${ringColor[cat.ring]}">${on?'✓':''}</div>
+        <button class="delBtn" data-del="${h.id}">✕</button>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  cont.innerHTML = html;
+  cont.querySelectorAll('[data-t]').forEach(b=> b.addEventListener('click', ()=>toggle(b.dataset.t)));
+  cont.querySelectorAll('[data-del]').forEach(b=> b.addEventListener('click', ()=>{
+    const h = habits.find(x=>x.id===b.dataset.del);
+    if(confirm('Удалить «'+(h?h.name:'')+'»?')){
+      habits = habits.filter(x=>x.id!==b.dataset.del);
+      saveHabits(); render();
+    }
+  }));
+  }catch(err){
+    console.error('render error', err);
+    const cont = document.getElementById('categories');
+    if(cont) cont.innerHTML = '<div style="color:#ff6a3d;font-size:12px;padding:10px;">Ошибка отрисовки: '+String(err.message||err)+'</div>';
+  }
+}
+document.getElementById('prevDay').addEventListener('click', ()=>{ selectedDate.setDate(selectedDate.getDate()-1); render(); });
+document.getElementById('nextDay').addEventListener('click', ()=>{ if(isToday(selectedDate)) return; selectedDate.setDate(selectedDate.getDate()+1); render(); });
+document.getElementById('addBtn').addEventListener('click', ()=>{
+  const inp = document.getElementById('newHabit');
+  const cat = document.getElementById('newCat').value;
+  const v = inp.value.trim();
+  if(v){
+    habits.push({id:'h_'+Date.now(), name:v, emoji:'⭐', cat});
+    saveHabits(); inp.value=''; render();
+  }
+});
+document.getElementById('newHabit').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('addBtn').click(); });
+
+habits = defaultHabits();
+allMarks = {};
+render(); // мгновенно показываем список, не дожидаясь хранилища
+loadState().then(render).catch(()=>{ render(); });
+</script>
+</body>
+</html>
